@@ -3,7 +3,7 @@
 # version = "0.99.1"
 
 def create_left_prompt [] {
-    let dir = match (do --ignore-shell-errors { $env.PWD | path relative-to $nu.home-path }) {
+    let dir = match (do --ignore-errors { $env.PWD | path relative-to $env.HOME }) {
         null => $env.PWD
         '' => '~'
         $relative_pwd => ([~ $relative_pwd] | path join)
@@ -34,29 +34,25 @@ def create_right_prompt [] {
     ([$last_exit_code, (char space), $time_segment] | str join)
 }
 
-# Use nushell functions to define your right and left prompt
+# Use Starship (matching Fish Tide) when installed; fall back to built-in prompt otherwise.
+$env.STARSHIP_CONFIG = ($env.HOME | path join ".config" "starship.toml")
 $env.PROMPT_COMMAND = {|| create_left_prompt }
-# FIXME: This default is not implemented in rust code as of 2023-09-08.
 $env.PROMPT_COMMAND_RIGHT = {|| create_right_prompt }
 
-# The prompt indicators are environmental variables that represent
-# the state of the prompt
-$env.PROMPT_INDICATOR = {|| "> " }
-$env.PROMPT_INDICATOR_VI_INSERT = {|| ": " }
-$env.PROMPT_INDICATOR_VI_NORMAL = {|| "> " }
+$env.PROMPT_INDICATOR = {|| "" }
+$env.PROMPT_INDICATOR_VI_INSERT = {|| "" }
+$env.PROMPT_INDICATOR_VI_NORMAL = {|| "" }
 $env.PROMPT_MULTILINE_INDICATOR = {|| "::: " }
 
-# If you want previously entered commands to have a different prompt from the usual one,
-# you can uncomment one or more of the following lines.
-# This can be useful if you have a 2-line prompt and it's taking up a lot of space
-# because every command entered takes up 2 lines instead of 1. You can then uncomment
-# the line below so that previously entered commands show with a single `🚀`.
-# $env.TRANSIENT_PROMPT_COMMAND = {|| "🚀 " }
-# $env.TRANSIENT_PROMPT_INDICATOR = {|| "" }
-# $env.TRANSIENT_PROMPT_INDICATOR_VI_INSERT = {|| "" }
-# $env.TRANSIENT_PROMPT_INDICATOR_VI_NORMAL = {|| "" }
-# $env.TRANSIENT_PROMPT_MULTILINE_INDICATOR = {|| "" }
-# $env.TRANSIENT_PROMPT_COMMAND_RIGHT = {|| "" }
+$env.TRANSIENT_PROMPT_COMMAND = {||
+    let color = (if ($env.LAST_EXIT_CODE == 0) { ansi { fg: "#5FD700" } } else { ansi { fg: "#FF0000" } })
+    $"($color)❯(ansi reset) "
+}
+$env.TRANSIENT_PROMPT_INDICATOR = {|| "" }
+$env.TRANSIENT_PROMPT_INDICATOR_VI_INSERT = {|| "" }
+$env.TRANSIENT_PROMPT_INDICATOR_VI_NORMAL = {|| "" }
+$env.TRANSIENT_PROMPT_MULTILINE_INDICATOR = {|| "" }
+$env.TRANSIENT_PROMPT_COMMAND_RIGHT = {|| "" }
 
 # Specifies how environment variables are:
 # - converted from a string to a value on Nushell startup (from_string)
@@ -96,8 +92,18 @@ $env.NU_PLUGIN_DIRS = [
 # path add ($env.CARGO_HOME | path join "bin")
 # path add ($env.HOME | path join ".local" "bin")
 # $env.PATH = ($env.PATH | uniq)
-path add /home/jperry/.cargo/bin
-path add /home/jperry/.local/share/bob/nvim-bin
+path add ($env.HOME | path join ".local" "bin")
+path add ($env.HOME | path join ".cargo" "bin")
+path add ($env.HOME | path join ".local" "share" "bob" "nvim-bin")
+
+if (which starship | is-not-empty) {
+    let autoload_dir = ($nu.data-dir | path join "vendor" "autoload")
+    let starship_file = ($autoload_dir | path join "starship.nu")
+    if not ($starship_file | path exists) {
+        mkdir $autoload_dir
+        ^starship init nu | save -f $starship_file
+    }
+}
 
 $env.EDITOR = "nvim"
 

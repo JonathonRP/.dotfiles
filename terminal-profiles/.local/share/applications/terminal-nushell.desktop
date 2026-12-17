@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Terminal (Nushell)
+GenericName=Terminal
+Comment=Open Alacritty with Nushell
+TryExec=alacritty
+Exec=alacritty -e nu
+Icon=Alacritty
+Terminal=false
+Categories=System;TerminalEmulator;
+StartupNotify=true
+StartupWMClass=Alacritty

@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CONFIG_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/shell-profile"
+
+resolve_shell() {
+  case "$1" in
+    fish)
+      command -v fish || echo /usr/bin/fish
+      ;;
+    nu|nushell)
+      command -v nu || echo /usr/bin/nu
+      ;;
+    bash|default)
+      command -v bash || echo /usr/bin/bash
+      ;;
+    *)
+      return 1
+      ;;
+  esac
+}
+
+normalize_profile() {
+  case "$1" in
+    fish) echo "fish" ;;
+    nu|nushell) echo "nu" ;;
+    bash|default) echo "bash" ;;
+    *) return 1 ;;
+  esac
+}
+
+current_profile() {
+  if [[ -r "$CONFIG_FILE" ]]; then
+    local val
+    val="$(tr -d '[:space:]' < "$CONFIG_FILE")"
+    if normalize_profile "$val" >/dev/null 2>&1; then
+      normalize_profile "$val"
+      return 0
+    fi
+  fi
+  echo "fish"
+}
+
+usage() {
+  cat <<'EOF'
+Usage:
+  shell-profile                  Show active default terminal shell profile
+  shell-profile status           Show active default terminal shell profile
+  shell-profile <fish|nu|bash>   Set persistent default terminal shell profile
+  shell-profile exec [args...]   Exec the active shell (used by terminal launcher)
+EOF
+}
+
+cmd="${1:-status}"
+case "$cmd" in
+  status)
+    prof="$(current_profile)"
+    bin="$(resolve_shell "$prof")"
+    echo "Active shell profile: $prof ($bin)"
+    ;;
+  fish|nu|nushell|bash|default)
+    prof="$(normalize_profile "$cmd")"
+    bin="$(resolve_shell "$prof")"
+    if [[ ! -x "$bin" ]]; then
+      echo "Shell binary not found or not executable: $bin" >&2
+      exit 1
+    fi
+    mkdir -p "$(dirname "$CONFIG_FILE")"
+    printf '%s\n' "$prof" > "$CONFIG_FILE"
+    echo "Default terminal shell set to: $prof ($bin)"
+    ;;
+  exec)
+    shift
+    prof="$(current_profile)"
+    bin="$(resolve_shell "$prof" 2>/dev/null || true)"
+    if [[ -z "$bin" || ! -x "$bin" ]]; then
+      bin="/usr/bin/bash"
+      prof="bash"
+    fi
+    if [[ "$prof" == "bash" ]]; then
+      exec "$bin" -l "$@"
+    else
+      exec "$bin" "$@"
+    fi
+    ;;
+  -h|--help|help)
+    usage
+    ;;
+  *)
+    echo "Unknown profile or command: $cmd" >&2
+    usage >&2
+    exit 1
+    ;;
+esac

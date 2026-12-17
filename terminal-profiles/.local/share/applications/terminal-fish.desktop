@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Terminal (Fish)
+GenericName=Terminal
+Comment=Open Alacritty with Fish shell
+TryExec=alacritty
+Exec=alacritty -e fish
+Icon=Alacritty
+Terminal=false
+Categories=System;TerminalEmulator;
+StartupNotify=true
+StartupWMClass=Alacritty

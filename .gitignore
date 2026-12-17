@@ -1,0 +1,13 @@
+# Generated / plugin-managed Fish files (Fisher installs these from fish_plugins)
+fish/.config/fish/fish_variables
+fish/.config/fish/completions/
+fish/.config/fish/themes/
+fish/.config/fish/conf.d/*
+!fish/.config/fish/conf.d/tide.fish
+fish/.config/fish/functions/*
+!fish/.config/fish/functions/_tide_item_dotnet.fish
+!fish/.config/fish/functions/fish_greeting.fish
+!fish/.config/fish/functions/fish_user_key_bindings.fish
+
+# Generated Nushell runtime history
+nu/.config/nushell/history.txt

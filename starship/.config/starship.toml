@@ -1,0 +1,122 @@
+# Tide-matching Rainbow/Powerline prompt for Bash and Nushell
+add_newline = true
+command_timeout = 500
+
+format = """
+[](fg:#444444)\
+$directory\
+$git_branch\
+$git_status\
+[](fg:prev_bg)\
+$fill\
+$status\
+$cmd_duration\
+$jobs\
+$dotnet\
+$nodejs\
+$python\
+$rust\
+$ruby\
+$golang\
+$hostname\
+$time\
+$line_break\
+$character"""
+
+[fill]
+symbol = ' '
+
+[directory]
+style = 'bg:#444444 fg:#E4E4E4'
+repo_root_style = 'bg:#444444 fg:#E4E4E4 bold'
+read_only = ' '
+read_only_style = 'bg:#444444 fg:#E4E4E4'
+truncation_length = 3
+truncation_symbol = '…/'
+format = '[ $path$read_only ]($style)'
+repo_root_format = '[ $before_root_path]($style)[$repo_root]($repo_root_style)[$path$read_only ]($style)'
+
+[git_branch]
+symbol = ' '
+style = 'bg:#268bd2 fg:#000000'
+format = '[](fg:#444444 bg:#268bd2)[ $symbol$branch(:$remote_branch) ]($style)'
+
+[git_status]
+style = 'bg:#268bd2 fg:#000000'
+conflicted = '~${count} '
+ahead = '⇡${count} '
+behind = '⇣${count} '
+diverged = '⇣${behind_count}⇡${ahead_count} '
+stashed = '*${count} '
+modified = '!${count} '
+staged = '+${count} '
+renamed = '»${count} '
+deleted = '✘${count} '
+untracked = '?${count} '
+format = '([$all_status$ahead_behind]($style))'
+
+[status]
+disabled = false
+symbol = '✘'
+style = 'bg:#CC0000 fg:#FFFF00'
+format = '[](fg:#CC0000 bg:prev_bg)[ $symbol $status ]($style)'
+
+[cmd_duration]
+min_time = 3000
+style = 'bg:#C4A000 fg:#000000'
+format = '[](fg:#C4A000 bg:prev_bg)[ $duration ]($style)'
+
+[jobs]
+symbol = ''
+style = 'bg:#444444 fg:#4E9A06'
+format = '[](fg:#444444 bg:prev_bg)[ $symbol $number ]($style)'
+
+[dotnet]
+symbol = ' '
+style = 'bg:#dfd8f7 fg:#505050'
+format = '[](fg:#dfd8f7 bg:prev_bg)[ $symbol($version) ]($style)'
+
+[nodejs]
+symbol = ' '
+style = 'bg:#44883E fg:#000000'
+format = '[](fg:#44883E bg:prev_bg)[ $symbol($version) ]($style)'
+
+[python]
+symbol = '󰌠 '
+style = 'bg:#444444 fg:#00AFAF'
+format = '[](fg:#444444 bg:prev_bg)[ $symbol($version)( \($virtualenv\)) ]($style)'
+
+[rust]
+symbol = ' '
+style = 'bg:#F74C00 fg:#000000'
+format = '[](fg:#F74C00 bg:prev_bg)[ $symbol($version) ]($style)'
+
+[ruby]
+symbol = ' '
+style = 'bg:#B31209 fg:#000000'
+format = '[](fg:#B31209 bg:prev_bg)[ $symbol($version) ]($style)'
+
+[golang]
+symbol = ' '
+style = 'bg:#00ACD7 fg:#000000'
+format = '[](fg:#00ACD7 bg:prev_bg)[ $symbol($version) ]($style)'
+
+[hostname]
+ssh_only = false
+trim_at = '.'
+style = 'bg:#444444 fg:#D7AF87'
+format = '[](fg:#444444 bg:prev_bg)[ $hostname ]($style)'
+
+[time]
+disabled = false
+time_format = '%T'
+style = 'bg:#D3D7CF fg:#000000'
+format = '[](fg:#D3D7CF bg:#444444)[ $time ]($style)[](fg:#D3D7CF)'
+
+[character]
+success_symbol = '[❯](fg:#5FD700)'
+error_symbol = '[❯](fg:#FF0000)'
+vimcmd_symbol = '[❮](fg:#5FD700)'
+vimcmd_replace_one_symbol = '[▶](fg:#5FD700)'
+vimcmd_replace_symbol = '[▶](fg:#5FD700)'
+vimcmd_visual_symbol = '[V](fg:#5FD700)'

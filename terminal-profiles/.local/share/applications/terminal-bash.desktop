@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Terminal (Bash)
+GenericName=Terminal
+Comment=Open Alacritty with Bash shell
+TryExec=alacritty
+Exec=alacritty -e bash -l
+Icon=Alacritty
+Terminal=false
+Categories=System;TerminalEmulator;
+StartupNotify=true
+StartupWMClass=Alacritty
