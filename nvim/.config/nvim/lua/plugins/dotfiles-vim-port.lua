@@ -1,6 +1,7 @@
 -- LazyVim add-on: editing behavior only, with no colorscheme or theme settings.
-local omnisharp = vim.env.HOME .. "/.local/share/nvim-vim-port/omnisharp/OmniSharp"
-if vim.fn.executable(omnisharp) ~= 1 then
+local home = vim.env.HOME or vim.env.USERPROFILE or vim.uv.os_homedir() or ""
+local omnisharp = home ~= "" and (home .. "/.local/share/nvim-vim-port/omnisharp/OmniSharp") or ""
+if omnisharp == "" or vim.fn.executable(omnisharp) ~= 1 then
   omnisharp = vim.fn.exepath("OmniSharp")
 end
 if omnisharp == "" then

@@ -2,8 +2,26 @@
 
 ## Installation
 
+- Windows/PowerShell: `.\install.ps1`
 - Ubuntu/devcontainer: `./install.sh`
 - Arch Linux or Omarchy: `./install-omarchy.sh`
+
+### Windows / PowerShell
+
+Run `.\install.ps1` from PowerShell (supports both PowerShell 7 and Windows PowerShell 5.1).
+It installs Oh My Posh, Starship, Neovim, lazygit, Nushell, `git-cz`, and PowerShell modules
+(`Terminal-Icons`, `PSReadLine`, `z`), links or copies configs (PowerShell `user_profile.ps1`
+and `fish-tide.omp.json`, `$PROFILE` loaders, `starship.toml`, `.czrc`, `lazygit`, `nushell`,
+and the LazyVim Neovim add-on), installs Meslo Nerd Font per-user, and sets it as the default
+font in Windows Terminal.
+
+Useful flags:
+- `.\install.ps1 -PowerShellOnly` — install only PowerShell prompt, profile, modules, and font
+- `.\install.ps1 -Copy` — copy config files instead of symlinking
+- `.\install.ps1 -IncludeWsl` — install WSL Arch Linux (`-WslDistro archlinux`, requires Admin) or run `./install-omarchy.sh` (or `./install.sh` for Ubuntu) inside WSL
+- `.\install.ps1 -DryRun` — preview actions without making changes
+
+### Arch / Omarchy
 
 The Arch/Omarchy installer uses `omarchy pkg add` when Omarchy is available,
 otherwise it uses `sudo pacman`. It links the `vim`, `lazygit`, `gitcz`, `fish`,

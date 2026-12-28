@@ -3,7 +3,7 @@
 # version = "0.99.1"
 
 def create_left_prompt [] {
-    let dir = match (do --ignore-errors { $env.PWD | path relative-to $env.HOME }) {
+    let dir = match (do --ignore-errors { $env.PWD | path relative-to $nu.home-dir }) {
         null => $env.PWD
         '' => '~'
         $relative_pwd => ([~ $relative_pwd] | path join)
@@ -35,7 +35,7 @@ def create_right_prompt [] {
 }
 
 # Use Starship (matching Fish Tide) when installed; fall back to built-in prompt otherwise.
-$env.STARSHIP_CONFIG = ($env.HOME | path join ".config" "starship.toml")
+$env.STARSHIP_CONFIG = ($nu.home-dir | path join ".config" "starship.toml")
 $env.PROMPT_COMMAND = {|| create_left_prompt }
 $env.PROMPT_COMMAND_RIGHT = {|| create_right_prompt }
 
@@ -92,9 +92,9 @@ $env.NU_PLUGIN_DIRS = [
 # path add ($env.CARGO_HOME | path join "bin")
 # path add ($env.HOME | path join ".local" "bin")
 # $env.PATH = ($env.PATH | uniq)
-path add ($env.HOME | path join ".local" "bin")
-path add ($env.HOME | path join ".cargo" "bin")
-path add ($env.HOME | path join ".local" "share" "bob" "nvim-bin")
+path add ($nu.home-dir | path join ".local" "bin")
+path add ($nu.home-dir | path join ".cargo" "bin")
+path add ($nu.home-dir | path join ".local" "share" "bob" "nvim-bin")
 
 if (which starship | is-not-empty) {
     let autoload_dir = ($nu.data-dir | path join "vendor" "autoload")

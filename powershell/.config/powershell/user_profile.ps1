@@ -3,22 +3,35 @@ using namespace System.Management.Automation.Language
 
 # Prompt setup
 
-function Get-ScriptDir { Split-Path $MyInvocation.ScriptName }
-$PROMPT_CONFIG = Join-Path (Get-ScriptDir) 'fish-tide.omp.json'
-oh-my-posh --init --shell pwsh --config $PROMPT_CONFIG | Invoke-Expression
+$PROMPT_CONFIG = Join-Path $PSScriptRoot 'fish-tide.omp.json'
+if ((Get-Command oh-my-posh -ErrorAction SilentlyContinue) -and (Test-Path $PROMPT_CONFIG)) {
+    oh-my-posh init pwsh --config $PROMPT_CONFIG | Invoke-Expression
+}
 
 # Command history setup
 
 if ($host.Name -eq 'ConsoleHost')
 {
-    Import-Module PSReadLine
+    Import-Module PSReadLine -ErrorAction SilentlyContinue
 }
 
-Import-Module Terminal-Icons
+if (Get-Module -ListAvailable -Name Terminal-Icons) {
+    Import-Module Terminal-Icons
+}
 
-Set-PSReadLineOption -PredictionSource History
-Set-PSReadLineOption -PredictionViewStyle ListView
-Set-PSReadLineOption -EditMode Windows
+if ($host.Name -eq 'ConsoleHost' -and (Get-Module PSReadLine)) {
+    $psrlVersion = (Get-Module PSReadLine).Version
+    if (-not [Console]::IsOutputRedirected) {
+        if ($psrlVersion -ge [version]'2.2.0') {
+            try {
+                Set-PSReadLineOption -PredictionSource History
+                Set-PSReadLineOption -PredictionViewStyle ListView
+            }
+            catch { }
+        }
+        Set-PSReadLineOption -EditMode Windows
+    }
+}
 
 Register-ArgumentCompleter -Native -CommandName winget -ScriptBlock {
     param($wordToComplete, $commandAst, $cursorPosition)
